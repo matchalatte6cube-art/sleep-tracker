@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sleep Hygiene Tracker</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial; background:#0f172a; color:#fff; padding:20px; }
+    h1 { text-align:center; }
+    .day { background:#1e293b; padding:15px; margin:10px 0; border-radius:10px; }
+    label { display:block; margin:5px 0; }
+    .result { font-weight:bold; margin-top:10px; }
+    canvas { background:#fff; border-radius:10px; margin-top:20px; }
+    button { padding:10px; margin-top:20px; width:100%; border:none; border-radius:8px; background:#22c55e; color:#000; font-weight:bold; }
+  </style>
+</head>
+<body>
+
+<h1>😴 Sleep Hygiene Tracker</h1>
+
+<div id="container"></div>
+
+<button onclick="calculate()">สรุปผลรายสัปดาห์</button>
+
+<canvas id="chart"></canvas>
+
+<script>
+const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const tasks = [
+  "ปิดหน้าจอ 30 นาที",
+  "อาบน้ำก่อนนอน",
+  "ไม่ดื่มคาเฟอีนหลัง 18:00",
+  "เข้านอนก่อน 23:00",
+  "ห้องมืดและเงียบ"
+];
+
+const container = document.getElementById("container");
+
+// สร้าง UI
+
+days.forEach(day => {
+  const div = document.createElement("div");
+  div.className = "day";
+  div.innerHTML = `<h3>${day}</h3>`;
+
+  tasks.forEach((task,i) => {
+    div.innerHTML += `
+      <label>
+        <input type="checkbox" id="${day}-${i}"> ${task}
+      </label>`;
+  });
+
+  div.innerHTML += `<div class="result" id="result-${day}"></div>`;
+  container.appendChild(div);
+});
+
+function getLevel(score) {
+  if(score === 5) return "ดีมาก";
+  if(score === 4) return "ดี";
+  if(score === 3) return "ปานกลาง";
+  if(score === 2) return "พอใช้";
+  if(score === 1) return "แย่";
+  return "ยังไม่ทำ";
+}
+
+function calculate() {
+  let scores = [];
+
+  days.forEach(day => {
+    let count = 0;
+    tasks.forEach((_,i) => {
+      if(document.getElementById(`${day}-${i}`).checked) count++;
+    });
+
+    scores.push(count);
+
+    document.getElementById(`result-${day}`).innerText =
+      `ทำได้ ${count}/5 → ระดับ ${getLevel(count)}`;
+  });
+
+  drawChart(scores);
+}
+
+let chart;
+function drawChart(data) {
+  const ctx = document.getElementById('chart');
+
+  if(chart) chart.destroy();
+
+  chart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: days,
+      datasets: [{
+        label: 'คะแนนการนอน (0-5)',
+        data: data
+      }]
+    },
+    options: {
+      scales: {
+        y: { beginAtZero: true, max: 5 }
+      }
+    }
+  });
+}
+</script>
+
+</body>
+</html>
